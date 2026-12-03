@@ -6,6 +6,8 @@ import com.alextim.phil.agent.Agent;
 import com.alextim.phil.agent.Conversation;
 import com.alextim.phil.agent.event.AgentEvent;
 
+import com.alextim.phil.context.ContextManager;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -43,7 +45,7 @@ class HudTest {
                         List.of(),
                         com.alextim.phil.TestPermissionConfig.evaluator(
                                 com.alextim.phil.TestPermissionConfig.permissive()),
-                        16384);
+                        16384, Mockito.mock(ContextManager.class), List.of());
     }
 
     private String output() {
@@ -132,7 +134,7 @@ class HudTest {
                         agent,
                         List.of(new com.alextim.phil.tool.impl.BashTool(new com.alextim.phil.tool.WorkspaceGuard(properties))),
                         permissions,
-                        16384);
+                        16384, Mockito.mock(ContextManager.class), List.of());
         List<BootLine> lines =
                 org.springframework.test.util.ReflectionTestUtils.invokeMethod(
                         monitor, "collectBootLines", 160);
@@ -154,7 +156,7 @@ class HudTest {
                         List.of(new com.alextim.phil.tool.impl.BashTool(new com.alextim.phil.tool.WorkspaceGuard(properties))),
                         com.alextim.phil.TestPermissionConfig.evaluator(
                                 com.alextim.phil.TestPermissionConfig.permissive()),
-                        16384);
+                        16384, Mockito.mock(ContextManager.class), List.of());
         List<BootLine> lines =
                 org.springframework.test.util.ReflectionTestUtils.invokeMethod(
                         monitor, "collectBootLines", 160);

@@ -2,6 +2,8 @@ package com.alextim.phil.hud;
 
 import com.alextim.phil.agent.Agent;
 import com.alextim.phil.agent.event.AgentEvent;
+import com.alextim.phil.cli.SlashCommand;
+import com.alextim.phil.context.ContextManager;
 import com.alextim.phil.context.TokenEstimator;
 import com.alextim.phil.permission.PermissionEvaluator;
 import com.alextim.phil.tool.Tool;
@@ -26,14 +28,19 @@ public class Hud {
     private final List<Tool<?>> tools;
     private final PermissionEvaluator permissions;
     private final int contextWindow;
+    private final ContextManager contextManager;
+    private final List<SlashCommand> commands;
 
     public Hud(MachineViewPrinter machinePrinter, Agent agent, List<Tool<?>> tools, PermissionEvaluator permissions,
-               @Value("${spring.ai.ollama.chat.num-ctx}") int contextWindow) {
+               @Value("${spring.ai.ollama.chat.num-ctx}") int contextWindow,
+               ContextManager contextManager, List<SlashCommand> commands) {
         this.machinePrinter = machinePrinter;
         this.agent = agent;
         this.tools = tools;
         this.permissions = permissions;
         this.contextWindow = contextWindow;
+        this.contextManager = contextManager;
+        this.commands = commands;
     }
 
     @EventListener(ApplicationStartedEvent.class)
@@ -65,6 +72,12 @@ public class Hud {
                     plural(tools.size(), "инструмент", "инструмента", "инструментов")));
         }
 
+        lines.put(BodyPart.SKYNET_DATABASE, BootLine.of(BodyPart.SKYNET_DATABASE, BootStatus.ONLINE,
+                contextManager.getClass().getSimpleName()));
+        if (!commands.isEmpty()) {
+            lines.put(BodyPart.COMMS_CHANNEL, BootLine.of(BodyPart.COMMS_CHANNEL, BootStatus.ONLINE,
+                    plural(commands.size(), "команда", "команды", "команд")));
+        }
 
         return List.copyOf(lines.values());
 
@@ -119,10 +132,24 @@ public class Hud {
     }
 
     @EventListener
+    public void onSubagentStarted(AgentEvent.SubagentStarted event) {
+        machinePrinter.showSubagentStarted(event.description());
+    }
+
+    @EventListener
+    public void onSubagentFinished(AgentEvent.SubagentFinished event) {
+        machinePrinter.showSubagentFinished(event.reportChars(), event.elapsed());
+    }
+
+    @EventListener
     public void onTurnLimitReached(AgentEvent.TurnLimitReached event) {
         machinePrinter.showTurnLimitReached(event.maxTurns());
     }
 
+    @EventListener
+    public void onRepeatedCallBlocked(AgentEvent.RepeatedCallBlocked event) {
+        machinePrinter.showRepeatedCallBlocked(event.toolName(), event.callCount());
+    }
 
     //    @EventListener
     public void onAgentSpokeEvent(AgentEvent.AgentSpoke event) {

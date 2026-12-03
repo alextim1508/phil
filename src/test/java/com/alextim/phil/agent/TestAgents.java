@@ -7,7 +7,6 @@ import com.alextim.phil.context.GitStatusProvider;
 import com.alextim.phil.context.ProjectMemoryLoader;
 import com.alextim.phil.context.SystemPromptBuilder;
 import com.alextim.phil.tool.FileStateCache;
-import com.alextim.phil.tool.SpringAiToolAdapter;
 import com.alextim.phil.tool.TodoStore;
 import com.alextim.phil.tool.Tool;
 import com.alextim.phil.tool.ToolRegistry;
@@ -39,15 +38,11 @@ final class TestAgents {
                         todos,
                         TestPermissionConfig.permissive(),
                         TestPermissionConfig.allowOnce());
-        return new Agent(
-                model,
-                events,
-                registry,
-                new SpringAiToolAdapter(registry),
-                properties,
-                context(registry, properties),
-                todos,
-                new Compactor(model, events, 16_384));
+        return new Agent.Builder(model, events, properties, new Compactor(model, events, 16_384))
+                .tools(registry)
+                .systemPrompt(context(registry, properties).systemPrompt())
+                .todos(todos)
+                .build();
     }
 
     /**

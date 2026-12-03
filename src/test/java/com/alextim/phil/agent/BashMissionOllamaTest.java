@@ -11,7 +11,6 @@ import com.alextim.phil.permission.PermissionMode;
 import com.alextim.phil.permission.PermissionPrompt;
 import com.alextim.phil.permission.PermissionProperties;
 import com.alextim.phil.tool.FileStateCache;
-import com.alextim.phil.tool.SpringAiToolAdapter;
 import com.alextim.phil.tool.Tool;
 import com.alextim.phil.tool.ToolContext;
 import com.alextim.phil.tool.ToolRegistry;
@@ -79,16 +78,13 @@ class BashMissionOllamaTest {
                         new ProjectMemoryLoader(properties),
                         new SystemPromptBuilder(registry, properties),
                         properties);
-        Agent agent =
-                new Agent(
-                        chatModel,
-                        events,
-                        registry,
-                        new SpringAiToolAdapter(registry),
-                        properties,
-                        context,
-                        new com.alextim.phil.tool.TodoStore(16_384),
-                        new com.alextim.phil.context.Compactor(chatModel, events, 16_384));
+        Agent agent = new Agent.Builder(
+                chatModel, events, properties,
+                new com.alextim.phil.context.Compactor(chatModel, events, 16_384))
+                .tools(registry)
+                .systemPrompt(context.systemPrompt())
+                .todos(new com.alextim.phil.tool.TodoStore(16_384))
+                .build();
 
         String answer = agent.run("Запусти тесты проекта и скажи, всё ли зелено.");
 

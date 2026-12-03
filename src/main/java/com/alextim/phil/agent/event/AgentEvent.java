@@ -30,4 +30,10 @@ public sealed interface AgentEvent {
 
     /** В разговоре что-то изменилось — пора пересчитать свободное место в окне. */
     record ContextChanged(String cause) implements AgentEvent { }
+
+    record RepeatedCallBlocked(String toolName, int callCount) implements AgentEvent { }
+
+    record SubagentStarted(String description) implements AgentEvent { }
+
+    record SubagentFinished(String description, int reportChars, Duration elapsed) implements AgentEvent { }
 }

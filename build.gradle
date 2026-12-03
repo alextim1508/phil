@@ -54,5 +54,14 @@ tasks.named('test') {
 }
 
 tasks.named('bootRun') {
+    standardInput = System.in
     jvmArgs '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'phil.jar'
+}
+
+tasks.named('jar') {
+    enabled = false
 }
