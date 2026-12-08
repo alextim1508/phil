@@ -6,8 +6,6 @@ import com.alextim.phil.agent.Agent;
 import com.alextim.phil.agent.Conversation;
 import com.alextim.phil.agent.event.AgentEvent;
 
-import com.alextim.phil.context.ContextManager;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -17,14 +15,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.List;
 
 class HudTest {
 
     private ByteArrayOutputStream buffer;
     private Conversation conversation;
     private Hud hud;
-    private Agent agent;
 
     /**
      * HUD тестируется отдельно от агента: на вход — события, на выход — текст. История настоящая,
@@ -34,18 +30,11 @@ class HudTest {
     void setUp() {
         buffer = new ByteArrayOutputStream();
         conversation = new Conversation("SYSTEM PROMPT");
-        agent = Mockito.mock(Agent.class);
+        Agent agent = Mockito.mock(Agent.class);
         Mockito.when(agent.conversation()).thenReturn(conversation);
 
-        hud =
-                new Hud(
-                        new MachineViewPrinter(
-                                new PrintStream(buffer, true, StandardCharsets.UTF_8)),
-                        agent,
-                        List.of(),
-                        com.alextim.phil.TestPermissionConfig.evaluator(
-                                com.alextim.phil.TestPermissionConfig.permissive()),
-                        16384, Mockito.mock(ContextManager.class), List.of());
+        var printer = new MachineViewPrinter(new PrintStream(buffer, true, StandardCharsets.UTF_8));
+        hud = new Hud(printer, agent, 16384);
     }
 
     private String output() {
@@ -66,7 +55,7 @@ class HudTest {
         hud.onTurnStarted(new AgentEvent.TurnStarted("почини тест"));
         hud.onTurnFinished(new AgentEvent.TurnFinished(Duration.ofMillis(42), 1));
 
-        assertThat(output()).contains("ПОЛУЧЕН ПРИКАЗ").contains("почини тест").contains("42 мс");
+        assertThat(output()).contains("ЗАДАЧА ПОСТАВЛЕНА").contains("почини тест").contains("42 мс");
     }
 
     @Test
@@ -84,13 +73,13 @@ class HudTest {
                         "СИСТЕМНЫЙ ПРОМПТ",
                         "SYSTEM PROMPT",
                         "ИСТОРИЯ СООБЩЕНИЙ",
-                        "[1] СОЗДАТЕЛЬ",
+                        "[1] ПОЛЬЗОВАТЕЛЬ",
                         "первый",
-                        "[2] T-800",
+                        "[2] LLM",
                         "второй",
-                        "[3] СОЗДАТЕЛЬ",
+                        "[3] ПОЛЬЗОВАТЕЛЬ",
                         "третий",
-                        "ПЕРЕДАНО В НЕЙРОПРОЦЕССОР");
+                        "ПЕРЕДАНО В LLM");
         assertThat(output())
                 .as("цена хода считается по всему, что уходит в модель, вместе с промптом")
                 .contains("сообщений: 4")
@@ -105,65 +94,15 @@ class HudTest {
     }
 
     @Test
-    void разрешениеПравкиРисуетМанипуляторы() {
+    void показываетРазрешениеДоступа() {
         hud.onPermissionResolved(new AgentEvent.PermissionResolved("Edit", true));
-        assertThat(output()).contains("МАНИПУЛЯТОРЫ", "ARMED").doesNotContain("ВООРУЖЕНИЕ");
+        assertThat(output()).contains("> ДОСТУП РАЗРЕШЁН");
     }
 
     @Test
-    void отказНеПечатаетArmed() {
+    void показываетОтказВДоступе() {
         hud.onPermissionResolved(new AgentEvent.PermissionResolved("Bash", false));
-        assertThat(output()).contains("В ДОСТУПЕ ОТКАЗАНО").doesNotContain("ARMED");
+        assertThat(output()).contains("В ДОСТУПЕ ОТКАЗАНО").doesNotContain("ДОСТУП РАЗРЕШЁН");
     }
 
-    @Test
-    void вооружениеПомечаетсяLockedПоРежимуСервиса() {
-        var properties = new com.alextim.phil.agent.AgentProperties(20, ".", true);
-        var permissions =
-                com.alextim.phil.TestPermissionConfig.evaluator(
-                        new com.alextim.phil.permission.PermissionProperties(
-                                com.alextim.phil.permission.PermissionMode.ACCEPT_EDITS,
-                                List.of(),
-                                List.of(),
-                                List.of(),
-                                List.of()));
-        Hud monitor =
-                new Hud(
-                        new MachineViewPrinter(
-                                new PrintStream(buffer, true, StandardCharsets.UTF_8)),
-                        agent,
-                        List.of(new com.alextim.phil.tool.impl.BashTool(new com.alextim.phil.tool.WorkspaceGuard(properties))),
-                        permissions,
-                        16384, Mockito.mock(ContextManager.class), List.of());
-        List<BootLine> lines =
-                org.springframework.test.util.ReflectionTestUtils.invokeMethod(
-                        monitor, "collectBootLines", 160);
-        assertThat(lines)
-                .filteredOn(line -> line.part() == BodyPart.ARMAMENT)
-                .singleElement()
-                .extracting(BootLine::status)
-                .isEqualTo(BootStatus.LOCKED);
-    }
-
-    @Test
-    void bypassСнимаетОбычнуюБлокировкуВBootЛоге() {
-        var properties = new com.alextim.phil.agent.AgentProperties(20, ".", true);
-        Hud monitor =
-                new Hud(
-                        new MachineViewPrinter(
-                                new PrintStream(buffer, true, StandardCharsets.UTF_8)),
-                        agent,
-                        List.of(new com.alextim.phil.tool.impl.BashTool(new com.alextim.phil.tool.WorkspaceGuard(properties))),
-                        com.alextim.phil.TestPermissionConfig.evaluator(
-                                com.alextim.phil.TestPermissionConfig.permissive()),
-                        16384, Mockito.mock(ContextManager.class), List.of());
-        List<BootLine> lines =
-                org.springframework.test.util.ReflectionTestUtils.invokeMethod(
-                        monitor, "collectBootLines", 160);
-        assertThat(lines)
-                .filteredOn(line -> line.part() == BodyPart.ARMAMENT)
-                .singleElement()
-                .extracting(BootLine::status)
-                .isEqualTo(BootStatus.ONLINE);
-    }
 }

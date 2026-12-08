@@ -17,7 +17,7 @@ class ExitCommand implements SlashCommand {
 
     @Override
     public CommandResult call(String args) {
-        return new CommandResult.Exit("Связь завершена.");
+        return new CommandResult.Exit("Сеанс завершён.");
     }
 
 }

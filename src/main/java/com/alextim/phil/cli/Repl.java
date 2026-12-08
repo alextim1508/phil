@@ -25,7 +25,11 @@ public class Repl {
     }
 
     public void run() throws IOException {
-        System.out.println("Введите вопрос.");
+        System.out.println("Phil — помощник в терминале.");
+        System.out.println("Работает с языковой моделью (LLM) через Ollama.");
+        System.out.println("/help — список команд    /exit — выход");
+        System.out.println();
+        System.out.println("Введите вопрос или опишите задачу.");
         String line;
         while ((line = readLine()) != null) {
             if (line.isBlank()) {

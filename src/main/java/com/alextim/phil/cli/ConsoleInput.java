@@ -11,11 +11,11 @@ import java.nio.charset.StandardCharsets;
 
 @Configuration
 public class ConsoleInput {
+
     @Bean
     public BufferedReader consoleReader() {
         return new BufferedReader(new InputStreamReader(System.in, charset()));
     }
-
 
     /**
      * С клавиатуры байты приходят в кодовой странице консоли, её называет {@code stdin.encoding}.

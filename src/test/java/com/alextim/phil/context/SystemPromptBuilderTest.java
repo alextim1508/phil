@@ -116,8 +116,8 @@ class SystemPromptBuilderTest {
     /** Главный тезис урока: характер — это данные, а не код. */
     @Test
     void характерЭтоОднаСекцияКоторуюМожноВыключить() {
-        assertThat(builder(true).build(List.of())).contains("T-800");
-        assertThat(builder(false).build(List.of())).doesNotContain("T-800");
+        assertThat(builder(true).build(List.of())).contains("You are a software engineer");
+        assertThat(builder(false).build(List.of())).doesNotContain("You are a software engineer");
     }
 
     @Test

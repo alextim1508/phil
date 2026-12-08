@@ -13,12 +13,12 @@ import java.util.List;
 /** Запускает диалог в терминале или выполняет задание из командной строки. */
 @Component
 @Profile("!test")
-public class DemoRunner implements ApplicationRunner {
+public class CliRunner implements ApplicationRunner {
 
     private final Agent agent;
     private final Repl repl;
 
-    public DemoRunner(Agent agent, Repl repl) {
+    public CliRunner(Agent agent, Repl repl) {
         this.agent = agent;
         this.repl = repl;
     }

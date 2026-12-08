@@ -37,17 +37,7 @@ class MachineViewPrinter {
 
     private static final String NEW_LINE = System.lineSeparator();
 
-    private static final String BLANK = "";
-
-    private static final String HEADER =
-            Ansi.bold(Ansi.brightRed("CYBERDYNE SYSTEMS   SERIES T-800   BOOT SEQUENCE"));
-
-    private static final String MISSION = Ansi.dim("MISSION: ждёт постановки задачи");
-
-    private static final String CONTEXT_FOOTER = Ansi.dim("  └─ ПЕРЕДАНО В НЕЙРОПРОЦЕССОР");
-
-    /** Колонка, до которой тянутся точки в boot-логе. */
-    private static final int LABEL_WIDTH = 26;
+    private static final String CONTEXT_FOOTER = Ansi.dim("  └─ ПЕРЕДАНО В LLM");
 
     /** Столько строк показываем от одной реплики, дальше — «… ещё N строк». */
     private static final int MAX_ENTRY_LINES = 3;
@@ -73,15 +63,8 @@ class MachineViewPrinter {
         this.out = out;
     }
 
-    /** Boot-последовательность целиком: шапка, строки подсистем, статус миссии. */
-    void showBootLog(List<BootLine> lines) {
-        String subsystems = lines.stream().map(line -> toString(line)).collect(joining(NEW_LINE));
-
-        print(BLANK, HEADER, subsystems, MISSION, BLANK);
-    }
-
     void showOrder(String userInput) {
-        print(Ansi.red("> ПОЛУЧЕН ПРИКАЗ: ") + userInput);
+        print(Ansi.red("> ЗАДАЧА ПОСТАВЛЕНА: ") + userInput);
     }
 
     void showPermissionRequested(String toolName, String target, String reason) {
@@ -89,14 +72,12 @@ class MachineViewPrinter {
                 Ansi.dim("  причина: " + reason));
     }
 
-    void showPermissionResolved(BodyPart part, boolean granted) {
+    void showPermissionResolved(boolean granted) {
         if (!granted) {
             print(Ansi.dim("> В ДОСТУПЕ ОТКАЗАНО"));
             return;
         }
-        String label = part.displayName() + " ";
-        String dots = ".".repeat(Math.max(1, LABEL_WIDTH - label.length()));
-        print(Ansi.bold(Ansi.brightRed("> " + label + dots + " ARMED")));
+        print(Ansi.bold(Ansi.brightRed("> ДОСТУП РАЗРЕШЁН")));
     }
 
     /** План: заголовок со счётом и по строке на задачу. Задача в работе горит ярко. */
@@ -129,7 +110,7 @@ class MachineViewPrinter {
      * «ЦЕЛЬ ОБНАРУЖЕНА» это уже наша метафора.
      */
     void showToolCallStarted(String target) {
-        print(Ansi.red("> ЦЕЛЬ ОБНАРУЖЕНА: ") + target + Ansi.red(" — ЗАХВАТ"));
+        print(Ansi.red("> ИНСТРУМЕНТ ЗАПУСКАЕТ: ") + target );
     }
 
     /**
@@ -142,16 +123,16 @@ class MachineViewPrinter {
      */
     void showToolCallFinished(boolean error, String preview, Duration duration) {
         if (error) {
-            print(Ansi.bold(Ansi.red("> ПРОМАХ: ")) + preview);
+            print(Ansi.bold(Ansi.red("> ОШИБКА ИНСТРУМЕНТА: ")) + preview);
             return;
         }
-        String head = "> АНАЛИЗ ЗАВЕРШЁН · " + duration.toMillis() + " мс";
+        String head = "> ИНСТРУМЕНТ ЗАВЕРШИЛ РАБОТУ · " + duration.toMillis() + " мс";
         if (preview.isBlank()) {
             print(Ansi.dim(head));
             return;
         }
         List<String> block = new ArrayList<>();
-        block.add(Ansi.dim(head + " · В НЕЙРОПРОЦЕССОР:"));
+        block.add(Ansi.dim(head + " · В LLM:"));
         preview.lines().forEach(line -> block.add(rail(line)));
         print(block);
     }
@@ -171,11 +152,11 @@ class MachineViewPrinter {
     }
 
     void showSubagentStarted(String description) {
-        print(Ansi.red("> РАЗВЕДКА ВЫСЛАНА: ") + description);
+        print(Ansi.red("> СУБАГЕНТ ЗАПУЩЕН: ") + description);
     }
 
     void showSubagentFinished(int reportChars, Duration elapsed) {
-        print(Ansi.dim("> РАЗВЕДКА ВЕРНУЛАСЬ: %d символов за %d мс"
+        print(Ansi.dim("> САБАГЕНТ ЗАВЕРШИЛ ЗАДАЧУ: %d символов за %d мс"
                 .formatted(reportChars, elapsed.toMillis())));
     }
 
@@ -260,15 +241,6 @@ class MachineViewPrinter {
         return lines;
     }
 
-    private String toString(BootLine line) {
-        String label = line.part().displayName() + " ";
-        String dots = ".".repeat(Math.max(1, LABEL_WIDTH - label.length()));
-        String status = Ansi.brightRed(line.status().name());
-        String detail = String.join(", ", line.components());
-
-        return "%s %s %s   %s".formatted(Ansi.red("> " + label), Ansi.dim(dots), status, Ansi.dim("(" + detail + ")"));
-    }
-
     /** Одна реплика: «[1] СОЗДАТЕЛЬ ····· текст», продолжение — под текстом, а не под номером. */
     private List<String> historyEntry(int number, Message message) {
         String head = "[%d] %s ".formatted(number, role(message.getMessageType()));
@@ -295,8 +267,8 @@ class MachineViewPrinter {
     private static String role(MessageType type) {
         return switch (type) {
             case SYSTEM -> "СИСТЕМА";
-            case USER -> "СОЗДАТЕЛЬ";
-            case ASSISTANT -> "T-800";
+            case USER -> "ПОЛЬЗОВАТЕЛЬ";
+            case ASSISTANT -> "LLM";
             case TOOL -> "ИНСТРУМЕНТ";
         };
     }

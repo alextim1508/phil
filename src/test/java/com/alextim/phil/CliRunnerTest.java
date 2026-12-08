@@ -9,11 +9,11 @@ import java.io.IOException;
 
 import static org.mockito.Mockito.*;
 
-class DemoRunnerTest {
+class CliRunnerTest {
 
     private final Agent agent = mock(Agent.class);
     private final Repl repl = mock(Repl.class);
-    private final DemoRunner runner = new DemoRunner(agent, repl);
+    private final CliRunner runner = new CliRunner(agent, repl);
 
     @Test
     void passesPromptWithoutSpringOptions() throws IOException {
