@@ -17,9 +17,11 @@
 | `OLLAMA_MODEL` | Имя модели с тегом | `qwen3.5:4b` |
 | `OLLAMA_NUM_CTX` | Размер окна контекста в токенах | `16384` |
 
-Каждую переменную можно задать отдельно. Например, так запускают модель `qwen3:8b` с окном 8192 токена из папки с JAR.
+Команды ниже запускают Phil из папки с JAR и используют модель `qwen3:8b` с окном 8192 токена. Выбери вариант для своей ОС и расположения Ollama.
 
 **Windows (cmd)**
+
+Ollama на этом компьютере
 
 ```cmd
 set "OLLAMA_BASE_URL=http://localhost:11434"
@@ -28,7 +30,18 @@ set "OLLAMA_NUM_CTX=8192"
 java -jar phil.jar
 ```
 
+Ollama на сервере в общей сети
+
+```cmd
+set "OLLAMA_BASE_URL=http://192.168.61.60:11434"
+set "OLLAMA_MODEL=qwen3:8b"
+set "OLLAMA_NUM_CTX=8192"
+java -jar phil.jar
+```
+
 **Linux (Bash)**
+
+Ollama на этом компьютере
 
 ```bash
 OLLAMA_BASE_URL=http://localhost:11434 \
@@ -37,4 +50,11 @@ OLLAMA_NUM_CTX=8192 \
 java -jar phil.jar
 ```
 
-Если Ollama запущена на другом компьютере, укажи в `OLLAMA_BASE_URL` его доступный по сети IP-адрес или имя, например `http://192.168.1.10:11434`. Список моделей на этом сервере можно проверить командой `curl http://192.168.1.10:11434/api/tags`, подставив свой адрес.
+Ollama на сервере в общей сети
+
+```bash
+OLLAMA_BASE_URL=http://192.168.61.60:11434 \
+OLLAMA_MODEL=qwen3:8b \
+OLLAMA_NUM_CTX=8192 \
+java -jar phil.jar
+```
